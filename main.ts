@@ -1,6 +1,7 @@
 // main.ts - copies the game and screenshots into the output dir and writes the dossier.
 import { cpSync, existsSync, mkdirSync, readdirSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { buildDossier } from "./vendor/makefun-game.ts";
 
 const caps = {
@@ -32,7 +33,7 @@ function validateScreenshots(screenshotsDir: string): void {
 
 function main(): void {
   const out = process.env.MAKEFUN_OUTPUT_DIR || "/output";
-  const repoRoot = process.cwd();
+  const repoRoot = fileURLToPath(new URL(".", import.meta.url));
   const gameDir = join(repoRoot, "game");
   const screenshotsDir = join(repoRoot, "screenshots");
   if (!existsSync(gameDir)) failWith("game/ directory is missing");
@@ -44,7 +45,7 @@ function main(): void {
     cpSync(gameDir, join(out, "game"), { recursive: true });
     cpSync(screenshotsDir, join(out, "screenshots"), { recursive: true });
     const dossier = buildDossier(out, caps);
-    writeFileSync(join(out, "dossier.json"), JSON.stringify(dossier));
+    writeFileSync(join(out, "dossier.json"), dossier);
   } catch (error) {
     const detail = error instanceof Error ? error.message : String(error);
     failWith("could not build the dossier: " + detail);
